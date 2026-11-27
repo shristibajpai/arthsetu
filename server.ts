@@ -429,6 +429,37 @@ app.post('/api/auth/delete-account', authMiddleware, (req: Request, res: Respons
 // -------------------------------------------------------------
 // AI FINANCIAL ASSISTANT & KNOWLEDGE ENGINE (GEMINI, GPT, GROK)
 // -------------------------------------------------------------
+app.post('/api/ai/gemini/test', async (req: Request, res: Response) => {
+  const customApiKey =
+    typeof req.body?.apiKey === 'string' ? req.body.apiKey.trim() : '';
+  const apiKey = customApiKey || process.env.GEMINI_API_KEY;
+
+  if (!apiKey || apiKey.startsWith('MY_')) {
+    return res.status(400).json({
+      error: 'No Gemini API key configured. Add a key here or set GEMINI_API_KEY on the server.',
+    });
+  }
+
+  try {
+    const ai = new GoogleGenAI({ apiKey });
+    await ai.models.generateContent({
+      model: 'gemini-2.5-flash',
+      contents: 'Reply with the single word OK.',
+      config: { maxOutputTokens: 8 },
+    });
+
+    return res.json({
+      connected: true,
+      source: customApiKey ? 'browser' : 'server',
+    });
+  } catch (error) {
+    console.error('Gemini connection test failed:', error);
+    return res.status(502).json({
+      error: 'Gemini rejected the key or is unavailable. Check the key, API access, and quota.',
+    });
+  }
+});
+
 app.post('/api/ai/chat', async (req: Request, res: Response) => {
   try {
     const {
@@ -581,7 +612,10 @@ Please personalize your calculations and insights using these actual numbers.` :
     }
 
     // 3. GOOGLE GEMINI PROVIDER (DEFAULT)
-    const geminiKey = customApiKey || process.env.GEMINI_API_KEY;
+    const geminiKey =
+      provider === 'gemini'
+        ? customApiKey || process.env.GEMINI_API_KEY
+        : process.env.GEMINI_API_KEY;
     if (geminiKey && !geminiKey.startsWith('MY_')) {
       try {
         const ai = new GoogleGenAI({
@@ -609,7 +643,10 @@ Please personalize your calculations and insights using these actual numbers.` :
           parts: [{ text: message }],
         });
 
-        const targetModel = requestedModel || 'gemini-3.8-flash';
+        const targetModel =
+          requestedModel && requestedModel.startsWith('gemini-')
+            ? requestedModel
+            : requestedModel || 'gemini-2.5-flash';
         const generatePromise = ai.models.generateContent({
           model: targetModel,
           contents: formattedContents,

@@ -596,7 +596,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           </div>
         </div>
 
-        {/* Right Column: Connected Accounts & Asset Pool (5 cols) */}
+        {/* Right Column: Asset Pool (5 cols) */}
         <div className="lg:col-span-5 flex flex-col gap-6">
           {/* Wealth Asset Pool Breakdown */}
           <div
@@ -658,68 +658,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             </div>
           </div>
 
-          {/* Connected Financial Institutions */}
-          <div
-            className="rounded-3xl p-8 shadow-xl border border-white/60 space-y-4"
-            style={{
-              background: 'rgba(255, 255, 255, 0.72)',
-              backdropFilter: 'blur(16px)',
-            }}
-          >
-            <div className="flex items-center justify-between">
-              <span className="font-label-sm text-label-sm uppercase tracking-widest text-on-surface-variant font-semibold">
-                Connected Institutions
-              </span>
-              <span className="text-xs text-primary font-bold">Auto-Sync On</span>
-            </div>
-
-            <div className="space-y-3">
-              <div className="p-3.5 rounded-2xl bg-surface-container-lowest/80 border border-outline-variant/20 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-primary-fixed/80 flex items-center justify-center text-primary font-bold text-xs">
-                    HDFC
-                  </div>
-                  <div>
-                    <span className="font-label-md font-semibold text-on-surface block">
-                      HDFC Salary Account
-                    </span>
-                    <span className="text-xs text-on-surface-variant">A/c ending in •••• 4092</span>
-                  </div>
-                </div>
-                <span className="text-xs font-bold text-primary">Connected</span>
-              </div>
-
-              <div className="p-3.5 rounded-2xl bg-surface-container-lowest/80 border border-outline-variant/20 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-secondary-fixed/80 flex items-center justify-center text-secondary font-bold text-xs">
-                    ZER
-                  </div>
-                  <div>
-                    <span className="font-label-md font-semibold text-on-surface block">
-                      Zerodha Demat (Coin & Kite)
-                    </span>
-                    <span className="text-xs text-on-surface-variant">Client ID: AR5920</span>
-                  </div>
-                </div>
-                <span className="text-xs font-bold text-primary">Connected</span>
-              </div>
-
-              <div className="p-3.5 rounded-2xl bg-surface-container-lowest/80 border border-outline-variant/20 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-tertiary-fixed/80 flex items-center justify-center text-tertiary font-bold text-xs">
-                    EPFO
-                  </div>
-                  <div>
-                    <span className="font-label-md font-semibold text-on-surface block">
-                      Employees Provident Fund
-                    </span>
-                    <span className="text-xs text-on-surface-variant">UAN: {profile.epfUan}</span>
-                  </div>
-                </div>
-                <span className="text-xs font-bold text-primary">Verified</span>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     </div>

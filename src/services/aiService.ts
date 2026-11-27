@@ -51,16 +51,16 @@ export const PROVIDER_METADATA: Record<
     name: 'Google Gemini',
     tagline: 'Native Multi-modal Intelligence by Google',
     icon: 'auto_awesome',
-    defaultModel: 'gemini-3.8-flash',
+    defaultModel: 'gemini-2.5-flash',
     availableModels: [
       {
-        id: 'gemini-3.8-flash',
-        name: 'Gemini 3.8 Flash (Recommended)',
+        id: 'gemini-2.5-flash',
+        name: 'Gemini 2.5 Flash (Recommended)',
         description: 'Fast, highly accurate financial calculations & advice',
       },
       {
-        id: 'gemini-3.1-pro-preview',
-        name: 'Gemini 3.1 Pro Preview',
+        id: 'gemini-2.5-pro',
+        name: 'Gemini 2.5 Pro',
         description: 'Deep mathematical modeling and complex scenario planning',
       },
     ],
@@ -112,11 +112,16 @@ export const aiService = {
       const raw = localStorage.getItem(STORAGE_KEYS.AI_SETTINGS);
       if (raw) {
         const parsed = JSON.parse(raw);
+        const provider: AIProvider = parsed.provider || 'gemini';
+        const model =
+          provider === 'gemini' && (!parsed.model || parsed.model.startsWith('gemini-3'))
+            ? 'gemini-2.5-flash'
+            : parsed.model || PROVIDER_METADATA[provider].defaultModel;
         return {
           mode: parsed.mode || 'beginner',
           attachFinancialContext: parsed.attachFinancialContext ?? true,
-          provider: parsed.provider || 'gemini',
-          model: parsed.model || 'gemini-3.8-flash',
+          provider,
+          model,
           apiKeys: parsed.apiKeys || {},
         };
       }
@@ -125,7 +130,7 @@ export const aiService = {
       mode: 'beginner',
       attachFinancialContext: true,
       provider: 'gemini',
-      model: 'gemini-3.8-flash',
+      model: 'gemini-2.5-flash',
       apiKeys: {},
     };
   },
@@ -167,6 +172,17 @@ export const aiService = {
     } catch (e) {
       console.error('Failed to save AI conversations:', e);
     }
+  },
+
+  async testGeminiConnection(apiKey?: string): Promise<'browser' | 'server'> {
+    const res = await fetch('/api/ai/gemini/test', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ apiKey: apiKey?.trim() || undefined }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Gemini connection test failed.');
+    return data.source;
   },
 
   async sendMessage(

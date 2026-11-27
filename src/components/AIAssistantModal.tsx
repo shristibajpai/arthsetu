@@ -55,6 +55,8 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({
   const [editKeys, setEditKeys] = useState<{ [key in AIProvider]?: string }>({});
   const [showKeyVisible, setShowKeyVisible] = useState<{ [key in AIProvider]?: boolean }>({});
   const [settingsSavedToast, setSettingsSavedToast] = useState(false);
+  const [isTestingGemini, setIsTestingGemini] = useState(false);
+  const [geminiConnectionStatus, setGeminiConnectionStatus] = useState('');
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -259,6 +261,25 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({
       setSettingsSavedToast(false);
       setShowKeySettings(false);
     }, 1500);
+  };
+
+  const handleTestGeminiConnection = async () => {
+    setIsTestingGemini(true);
+    setGeminiConnectionStatus('');
+    try {
+      const source = await aiService.testGeminiConnection(editKeys.gemini);
+      setGeminiConnectionStatus(
+        source === 'browser'
+          ? 'Gemini connected using the key saved in this browser.'
+          : 'Gemini connected using the server GEMINI_API_KEY.'
+      );
+    } catch (error) {
+      setGeminiConnectionStatus(
+        error instanceof Error ? error.message : 'Gemini connection test failed.'
+      );
+    } finally {
+      setIsTestingGemini(false);
+    }
   };
 
   const handleSelectProvider = (prov: AIProvider) => {
@@ -515,10 +536,7 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({
                 <div className="space-y-4 pt-2 border-t border-outline-variant/20">
                   <div className="flex items-center justify-between">
                     <span className="text-xs uppercase font-bold text-on-surface-variant tracking-wider">
-                      API Keys Storage (Saved securely in your browser session)
-                    </span>
-                    <span className="text-[11px] text-primary font-semibold">
-                      Server default keys active
+                      API Keys (saved in this browser's local storage)
                     </span>
                   </div>
 
@@ -585,6 +603,30 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({
                         <span className="text-[10px] text-on-surface-variant/80 mt-1 block">
                           Leave empty to use server default environment variable ({prov === 'gemini' ? 'GEMINI_API_KEY' : prov === 'openai' ? 'OPENAI_API_KEY' : 'GROK_API_KEY'}).
                         </span>
+                        {prov === 'gemini' && (
+                          <div className="mt-2 flex flex-wrap items-center gap-3">
+                            <button
+                              type="button"
+                              onClick={handleTestGeminiConnection}
+                              disabled={isTestingGemini}
+                              className="px-3 py-1.5 rounded-lg bg-primary-fixed text-primary text-xs font-semibold disabled:opacity-50"
+                            >
+                              {isTestingGemini ? 'Testing connection…' : 'Test Gemini connection'}
+                            </button>
+                            {geminiConnectionStatus && (
+                              <span
+                                role="status"
+                                className={`text-xs ${
+                                  geminiConnectionStatus.includes('connected')
+                                    ? 'text-primary'
+                                    : 'text-secondary'
+                                }`}
+                              >
+                                {geminiConnectionStatus}
+                              </span>
+                            )}
+                          </div>
+                        )}
                       </div>
                     );
                   })}
